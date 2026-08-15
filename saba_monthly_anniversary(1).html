@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A Little Secret ✦</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; overflow: hidden;
+    display: grid; place-items: center;
+    background: radial-gradient(circle at 50% 30%, #30203d 0%, #17131e 45%, #0b0a0f 100%);
+    color: #f8eef7; font-family: Georgia, "Times New Roman", serif;
+  }
+  .stars { position: fixed; inset: 0; pointer-events: none; opacity: .6;
+    background-image: radial-gradient(#fff 1px, transparent 1px);
+    background-size: 83px 83px;
+  }
+  .card {
+    width: min(90vw, 620px); min-height: 470px; padding: 55px 38px;
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+    text-align: center; position: relative;
+    background: rgba(255,255,255,.055); border: 1px solid rgba(255,255,255,.13);
+    border-radius: 28px; backdrop-filter: blur(18px);
+    box-shadow: 0 30px 100px rgba(0,0,0,.45);
+  }
+  .step {
+    display:none;
+    width:100%;
+    opacity:0;
+    transform:translateY(14px);
+  }
+  .step.active {
+    display:block;
+    animation: fade .7s ease both;
+  }
+  @keyframes fade { from{opacity:0; transform:translateY(14px)} to{opacity:1; transform:none} }
+  .eyebrow { letter-spacing: .22em; text-transform: uppercase; font: 11px Arial,sans-serif; opacity:.55; }
+  h1 { font-size: clamp(38px, 8vw, 68px); font-weight:400; margin:20px 0 12px; line-height:1; }
+  h2 { font-size: clamp(27px, 5vw, 42px); font-weight:400; margin:18px 0; }
+  p { font-size:18px; line-height:1.7; opacity:.82; max-width:480px; margin:0 auto 28px; }
+  .small { font-size:14px; opacity:.48; margin-top:22px; }
+  button {
+    border:0; padding:14px 25px; border-radius:999px; cursor:pointer;
+    color:#211821; background:#f5d9e9; font:600 14px Arial,sans-serif;
+    letter-spacing:.03em; transition:.25s transform,.25s box-shadow;
+    box-shadow:0 8px 25px rgba(245,217,233,.15);
+  }
+  button:hover { transform:translateY(-2px); box-shadow:0 12px 32px rgba(245,217,233,.25); }
+  .choice { display:flex; gap:12px; justify-content:center; flex-wrap:wrap; }
+  .choice button { background:rgba(255,255,255,.09); color:#fff; border:1px solid rgba(255,255,255,.15); }
+  .heart { font-size:54px; margin-bottom:8px; animation:pulse 1.8s ease-in-out infinite; }
+  @keyframes pulse {50%{transform:scale(1.08)}}
+  .final h1 { font-size:clamp(48px,11vw,90px); }
+  .final .message { font-size:21px; }
+  .signature { margin-top:32px; font-style:italic; opacity:.75; }
+  .progress { position:absolute; bottom:22px; left:50%; transform:translateX(-50%); display:flex; gap:6px; }
+  .dot { width:5px; height:5px; border-radius:50%; background:rgba(255,255,255,.18); }
+  .dot.on { background:#f5d9e9; }
+</style>
+</head>
+<body>
+<noscript>
+  <div style="position:fixed;inset:0;background:#17131e;color:white;display:grid;place-items:center;padding:30px;text-align:center;font-family:Arial">
+    Please open this file in a browser with JavaScript enabled.
+  </div>
+</noscript>
+<div class="stars"></div>
+<main class="card">
+
+  <section class="step active">
+    <div class="eyebrow">classified • for Saba only</div>
+    <h1>Hey, Saba.</h1>
+    <p>I made a tiny secret for you.<br>But you can't just skip to the end.</p>
+    <button onclick="next()">Enter the secret →</button>
+  </section>
+
+  <section class="step">
+    <div class="eyebrow">step 01</div>
+    <h2>First question.</h2>
+    <p>Do you trust the person who sent you this?</p>
+    <div class="choice">
+      <button onclick="next()">Obviously.</button>
+      <button onclick="next()">Maybe…</button>
+    </div>
+  </section>
+
+  <section class="step">
+    <div class="eyebrow">step 02</div>
+    <h2>One more thing.</h2>
+    <p>Think of one little moment with me that makes you smile.</p>
+    <button onclick="next()">I have one ♥</button>
+    <div class="small">Don't tell me. Keep it between you and your brain.</div>
+  </section>
+
+  <section class="step">
+    <div class="eyebrow">step 03</div>
+    <h2>Almost there.</h2>
+    <p>Now promise you'll keep choosing the little things: the laughs, the random conversations, the silly moments, and us.</p>
+    <button onclick="next()">I promise.</button>
+  </section>
+
+  <section class="step">
+    <div class="heart">♡</div>
+    <div class="eyebrow">unlocking…</div>
+    <h2>Okay, Saba.</h2>
+    <p>You've passed the extremely serious and highly scientific test.</p>
+    <button onclick="next()">Reveal the secret ✦</button>
+  </section>
+
+  <section class="step final">
+    <div class="heart">♥</div>
+    <div class="eyebrow">the secret</div>
+    <h1>Happy Monthly Anniversary</h1>
+    <p class="message">I love having you in my life, Saba.<br>
+    Here's to another little month of <i>us</i> — and to all the ones still waiting for us.</p>
+    <div class="signature">With love, Nima ♡</div>
+  </section>
+
+  <div class="progress" id="progress"></div>
+</main>
+
+<script>
+(function () {
+  const steps = Array.from(document.querySelectorAll('.step'));
+  const progress = document.getElementById('progress');
+  let current = 0;
+
+  // Create progress dots.
+  steps.forEach(function (_, i) {
+    const dot = document.createElement('span');
+    dot.className = 'dot' + (i === 0 ? ' on' : '');
+    progress.appendChild(dot);
+  });
+
+  window.next = function () {
+    if (current >= steps.length - 1) return;
+
+    steps[current].classList.remove('active');
+
+    current += 1;
+    steps[current].classList.add('active');
+
+    Array.from(progress.children).forEach(function (dot, i) {
+      dot.classList.toggle('on', i === current);
+    });
+  };
+})();
+</script>
+</body>
+</html>
